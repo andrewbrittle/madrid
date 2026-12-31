@@ -321,6 +321,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label for="sShift">New first day</label><input id="sShift" type="date">
       <button class="btn" type="button" onclick="shiftTrip()">Move everything</button>
     </div>
+    <div class="setting-block">
+      <p><strong>Remove this trip from this app</strong></p>
+      <p>Takes the trip off this app and goes back to the start screen. Save a backup first if you'll want it again.</p>
+      <button class="btn danger" type="button" onclick="removeTrip()">Remove this trip</button>
+    </div>
     <div id="rescueSettings"></div>
     <div class="setting-block">
       <p id="storageInfo"></p>
@@ -337,7 +342,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 'use strict';
 
 // Keep in sync with CACHE_VERSION in sw.js — bump both together.
-const APP_VERSION = 'v261223.003';
+const APP_VERSION = 'v261231.001';
 
 // Every key starts with the folder the app is in (e.g. "tripPlanner/trip/peru/"),
 // so two trips published in two folders never share, or overwrite, their data.
@@ -367,7 +372,11 @@ function removeKey(key){ try { localStorage.removeItem(key); } catch(e){} }
 
 // Up to v261223.001 the keys had no folder in them. Move anything saved under
 // the old names across, once. The old copy goes only when the new one is safe.
+// Only the Peru app ever used those old names, so only the copy in a /peru/
+// folder may take them. (Fixed 31 Dec 2026: the Madrid copy, opened on a phone
+// where the old Peru save was still waiting, took the Peru trip as its own.)
 function moveOldKeys(){
+  if (!/\/peru\/$/.test(location.pathname.replace(/[^\/]*$/, ''))) return;
   try {
     if (localStorage.getItem(STORE_KEY) !== null) return;
     ['trip','weather','ui'].forEach(name => {
@@ -1032,6 +1041,16 @@ function removeRescue(){
   removeKey(RESCUE_KEY);
   if (!trip) removeKey(STORE_KEY);
   showRescue('rescueWelcome'); showRescue('rescueSettings');
+}
+
+// Take the trip off this app (after a clear warning) and show the start screen.
+// The theme and other app settings stay; the trip's weather and draft go with it.
+function removeTrip(){
+  if (!confirm(`Remove "${trip.trip.name}" from this app? It can only come back from a backup file.`)) return;
+  if (needsBackup() && !confirm('There are changes since the last backup. Remove it anyway?')) return;
+  [STORE_KEY, WEATHER_KEY, DRAFT_KEY].forEach(removeKey);
+  trip = null; ui.selected = ''; ui.lastBackup = ''; saveUI();
+  closeDlg('settingsDlg'); showWelcome();
 }
 
 function pickImportFile(){ document.getElementById('importFile').click(); }

@@ -2,6 +2,8 @@
 
 A copy of the Peru trip planner (same code, v261223.003) in its own folder, so the Madrid trip keeps its own data and its own app icon. Publish it to its own GitHub Pages folder, e.g. `trip/madrid/`.
 
+**v261231.001 (31 Dec 2026):** this copy no longer takes the old-style Peru save (only an app in a `/peru/` folder may), and Settings has **Remove this trip**, which takes the trip off this app and goes back to the start screen.
+
 An editable trip plan that runs entirely on the phone. After it's installed it needs no internet and no AI. Only two things ever go online: the weather forecast (it sends a town's position) and the search when adding a place (it sends the name typed). Both use Open-Meteo and need no account.
 
 ## Files
